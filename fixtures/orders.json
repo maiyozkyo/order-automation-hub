@@ -1,0 +1,218 @@
+[
+  {
+    "id": 5001000001,
+    "name": "#1001",
+    "email": "mai.tran@example.com",
+    "created_at": "2026-12-01T09:10:00+07:00",
+    "currency": "VND",
+    "total_price": "3825000",
+    "financial_status": "paid",
+    "customer": {
+      "id": 7000,
+      "first_name": "Mai",
+      "last_name": "Tran",
+      "email": "mai.tran@example.com",
+      "phone": "+1555010100"
+    },
+    "shipping_address": {
+      "first_name": "Mai",
+      "last_name": "Tran",
+      "city": "Ho Chi Minh City",
+      "country_code": "VN"
+    },
+    "line_items": [
+      {
+        "title": "Linen Overshirt",
+        "quantity": 1,
+        "price": "89.00",
+        "sku": "LIN-OS-M"
+      },
+      {
+        "title": "Merino Beanie",
+        "quantity": 2,
+        "price": "32.00",
+        "sku": "MER-BN-GR"
+      }
+    ]
+  },
+  {
+    "id": 5001000002,
+    "name": "#1002",
+    "email": "liam.walker@example.com",
+    "created_at": "2026-12-02T09:17:00+07:00",
+    "currency": "USD",
+    "total_price": "90.00",
+    "financial_status": "paid",
+    "customer": {
+      "id": 7001,
+      "first_name": "Liam",
+      "last_name": "Walker",
+      "email": "liam.walker@example.com",
+      "phone": null
+    },
+    "shipping_address": {
+      "first_name": "Liam",
+      "last_name": "Walker",
+      "city": "Austin",
+      "country_code": "US"
+    },
+    "line_items": [
+      {
+        "title": "Canvas Tote",
+        "quantity": 2,
+        "price": "24.50",
+        "sku": "CNV-TT-01"
+      },
+      {
+        "title": "Ceramic Mug Set",
+        "quantity": 1,
+        "price": "41.00",
+        "sku": "CER-MG-02"
+      }
+    ]
+  },
+  {
+    "id": 5001000003,
+    "name": "#1003",
+    "email": "sofia.rossi@example.com",
+    "created_at": "2026-12-03T09:24:00+07:00",
+    "currency": "USD",
+    "total_price": "148.00",
+    "financial_status": "paid",
+    "customer": {
+      "id": 7002,
+      "first_name": "Sofia",
+      "last_name": "Rossi",
+      "email": "sofia.rossi@example.com",
+      "phone": "+1555010102"
+    },
+    "shipping_address": {
+      "first_name": "Sofia",
+      "last_name": "Rossi",
+      "city": "Milan",
+      "country_code": "IT"
+    },
+    "line_items": [
+      {
+        "title": "Merino Beanie",
+        "quantity": 1,
+        "price": "32.00",
+        "sku": "MER-BN-GR"
+      },
+      {
+        "title": "Wool Scarf",
+        "quantity": 2,
+        "price": "58.00",
+        "sku": "WOL-SC-NV"
+      }
+    ]
+  },
+  {
+    "id": 5001000004,
+    "name": "#1004",
+    "email": "noah.becker@example.com",
+    "created_at": "2026-12-04T09:31:00+07:00",
+    "currency": "USD",
+    "total_price": "109.00",
+    "financial_status": "pending",
+    "customer": {
+      "id": 7003,
+      "first_name": "Noah",
+      "last_name": "Becker",
+      "email": "noah.becker@example.com",
+      "phone": null
+    },
+    "shipping_address": {
+      "first_name": "Noah",
+      "last_name": "Becker",
+      "city": "Hamburg",
+      "country_code": "DE"
+    },
+    "line_items": [
+      {
+        "title": "Ceramic Mug Set",
+        "quantity": 2,
+        "price": "41.00",
+        "sku": "CER-MG-02"
+      },
+      {
+        "title": "Cotton Tee",
+        "quantity": 1,
+        "price": "27.00",
+        "sku": "COT-TE-L"
+      }
+    ]
+  },
+  {
+    "id": 5001000005,
+    "name": "#1005",
+    "email": "aiko.tanaka@example.com",
+    "created_at": "2026-12-05T09:38:00+07:00",
+    "currency": "USD",
+    "total_price": "236.00",
+    "financial_status": "paid",
+    "customer": {
+      "id": 7004,
+      "first_name": "Aiko",
+      "last_name": "Tanaka",
+      "email": "aiko.tanaka@example.com",
+      "phone": "+1555010104"
+    },
+    "shipping_address": {
+      "first_name": "Aiko",
+      "last_name": "Tanaka",
+      "city": "Osaka",
+      "country_code": "JP"
+    },
+    "line_items": [
+      {
+        "title": "Wool Scarf",
+        "quantity": 1,
+        "price": "58.00",
+        "sku": "WOL-SC-NV"
+      },
+      {
+        "title": "Linen Overshirt",
+        "quantity": 2,
+        "price": "89.00",
+        "sku": "LIN-OS-M"
+      }
+    ]
+  },
+  {
+    "id": 5001000006,
+    "name": "#1006",
+    "email": "emma.dubois@example.com",
+    "created_at": "2026-12-06T09:45:00+07:00",
+    "currency": "USD",
+    "total_price": "78.50",
+    "financial_status": "paid",
+    "customer": {
+      "id": 7005,
+      "first_name": "Emma",
+      "last_name": "Dubois",
+      "email": "emma.dubois@example.com",
+      "phone": null
+    },
+    "shipping_address": {
+      "first_name": "Emma",
+      "last_name": "Dubois",
+      "city": "Lyon",
+      "country_code": "FR"
+    },
+    "line_items": [
+      {
+        "title": "Cotton Tee",
+        "quantity": 2,
+        "price": "27.00",
+        "sku": "COT-TE-L"
+      },
+      {
+        "title": "Canvas Tote",
+        "quantity": 1,
+        "price": "24.50",
+        "sku": "CNV-TT-01"
+      }
+    ]
+  }
+]

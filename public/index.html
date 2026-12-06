@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Automation Hub - Dashboard</title>
+<style>
+  :root { --bg:#f5f6f8; --card:#fff; --ink:#1b2430; --mute:#6b7685; --line:#e3e7ec; --accent:#2f5bea;
+          --ok:#1f9d55; --warn:#c77700; --bad:#d23b3b; --run:#2f5bea; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:#16202e; color:#fff; padding:14px 28px; display:flex; align-items:center; gap:14px; }
+  header h1 { font-size:17px; margin:0; font-weight:650; }
+  .tag { font-size:11px; letter-spacing:.06em; text-transform:uppercase; background:#f2b84b; color:#3a2a00; padding:2px 8px; border-radius:99px; font-weight:700; }
+  header .sp { flex:1; }
+  header a { color:#aab6c8; text-decoration:none; font-size:12px; }
+  main { padding:22px 28px; max-width:1280px; margin:0 auto; }
+  .stats { display:grid; grid-template-columns:repeat(6,1fr); gap:12px; margin-bottom:18px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; }
+  .stat b { display:block; font-size:24px; }
+  .stat span { color:var(--mute); font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
+  .stat.dead b { color:var(--bad); } .stat.succeeded b { color:var(--ok); } .stat.retrying b { color:var(--warn); }
+  .bar { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  .chip { border:1px solid var(--line); background:var(--card); border-radius:99px; padding:5px 12px; cursor:pointer; font:inherit; color:var(--ink); }
+  .chip.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .sp { flex:1; }
+  button.act { border:1px solid var(--line); background:var(--card); border-radius:8px; padding:6px 12px; cursor:pointer; font:inherit; }
+  button.act:hover { border-color:var(--accent); color:var(--accent); }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.primary:hover { color:#fff; filter:brightness(1.08); }
+  button.replay { background:#fff3f3; border-color:#f0b8b8; color:var(--bad); font-weight:600; }
+  .crm { display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--mute); }
+  .dot { width:9px; height:9px; border-radius:50%; background:var(--ok); } .dot.down { background:var(--bad); }
+  table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+  th, td { text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); background:#fafbfc; }
+  tr:last-child td { border-bottom:0; }
+  tr.is-dead td { background:#fffafa; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:99px; font-size:12px; font-weight:600; }
+  .pill.succeeded { background:#e3f6ea; color:var(--ok); } .pill.dead { background:#fde8e8; color:var(--bad); }
+  .pill.retrying { background:#fff0d6; color:var(--warn); } .pill.pending, .pill.running { background:#e6edff; color:var(--run); }
+  .dest { font-family:ui-monospace,Consolas,monospace; font-size:12px; background:#eef1f5; padding:1px 6px; border-radius:5px; }
+  .err { color:var(--bad); font-size:12px; max-width:340px; } .ok { color:var(--mute); font-size:12px; max-width:340px; }
+  .empty { padding:28px; text-align:center; color:var(--mute); }
+  footer { color:var(--mute); font-size:12px; margin-top:14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Order Automation Hub</h1><span class="tag">Demo project</span>
+  <span class="sp"></span><a href="/health">/health</a>
+</header>
+<main>
+  <section class="stats" id="stats"></section>
+  <div class="bar" id="filters"></div>
+  <div class="bar" id="demo" hidden>
+    <button class="act primary" id="send" data-testid="send-sample">Send sample order</button>
+    <span class="crm"><i class="dot" id="crmdot"></i><span id="crmtxt">Mock CRM</span></span>
+    <button class="act" id="crmtoggle" data-testid="crm-toggle">Take mock CRM down</button>
+    <span class="sp"></span>
+    <button class="act" id="replayall" data-testid="replay-all">Replay all dead-letter jobs</button>
+  </div>
+  <table>
+    <thead><tr><th>Job</th><th>Order</th><th>Customer</th><th>Total</th><th>Destination</th><th>Status</th><th>Attempts</th><th>Detail</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <footer>Auto-refreshes every second. Dead-letter = a job that used up all its retries; replay puts it back in the queue with a fresh attempt budget.</footer>
+</main>
+<script>
+const FILTERS = [['', 'All'], ['pending', 'Pending'], ['retrying', 'Retrying'], ['succeeded', 'Succeeded'], ['dead', 'Dead-letter']];
+let filter = '', crmDown = false;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function renderFilters() {
+  $('filters').innerHTML = FILTERS.map(([v, l]) =>
+    `<button class="chip ${filter === v ? 'on' : ''}" data-filter="${v}" data-testid="filter-${v || 'all'}">${l}</button>`).join('');
+  document.querySelectorAll('[data-filter]').forEach((b) => b.onclick = () => { filter = b.dataset.filter; renderFilters(); load(); });
+}
+
+function detail(j, now) {
+  if (j.status === 'dead') return `<div class="err">${esc(j.lastError)}</div>`;
+  if (j.status === 'retrying') return `<div class="err">${esc(j.lastError)}<br>next retry in ${Math.max(0, Math.ceil((j.nextRunAt - now) / 1000))}s</div>`;
+  if (j.status === 'succeeded') return `<div class="ok">${esc(j.result)}</div>`;
+  return '<div class="ok">waiting</div>';
+}
+
+async function load() {
+  const r = await fetch('/api/jobs' + (filter ? `?status=${filter}` : ''));
+  const d = await r.json();
+  const s = d.stats;
+  $('stats').innerHTML = [['webhooks', 'Webhooks'], ['total', 'Jobs'], ['pending', 'Pending'], ['retrying', 'Retrying'], ['succeeded', 'Succeeded'], ['dead', 'Dead-letter']]
+    .map(([k, l]) => `<div class="stat ${k}" data-testid="stat-${k}"><b>${(s[k] ?? 0) + (k === 'pending' ? (s.running || 0) : 0)}</b><span>${l}</span></div>`).join('');
+  $('demo').hidden = !d.demoControls;
+  $('rows').innerHTML = d.jobs.length ? d.jobs.map((j) => `
+    <tr class="${j.status === 'dead' ? 'is-dead' : ''}" data-testid="job-row" data-job="${j.id}" data-dest="${j.destination}" data-status="${j.status}">
+      <td>#${j.id}</td><td><b>${esc(j.orderName)}</b></td><td>${esc(j.customer)}</td><td>${esc(j.total)}</td>
+      <td><span class="dest">${j.destination}</span></td>
+      <td><span class="pill ${j.status}">${j.status === 'dead' ? 'dead-letter' : j.status}</span></td>
+      <td>${j.attempts} / ${j.maxAttempts}</td><td>${detail(j, d.now)}</td>
+      <td>${j.status === 'dead' ? `<button class="act replay" data-testid="replay" data-replay="${j.id}">Replay</button>` : ''}</td>
+    </tr>`).join('') : '<tr><td colspan="9" class="empty">No jobs yet. Use "Send sample order" or run <code>npm run send-samples</code>.</td></tr>';
+  document.querySelectorAll('[data-replay]').forEach((b) => b.onclick = async () => {
+    b.disabled = true; await fetch(`/api/jobs/${b.dataset.replay}/replay`, { method: 'POST' }); load();
+  });
+  if (d.demoControls) {
+    const c = await (await fetch('/api/demo/crm')).json();
+    crmDown = Boolean(c.down);
+    $('crmdot').className = 'dot' + (crmDown ? ' down' : '');
+    $('crmtxt').textContent = crmDown ? 'Mock CRM: down' : 'Mock CRM: up';
+    $('crmtoggle').textContent = crmDown ? 'Bring mock CRM up' : 'Take mock CRM down';
+  }
+}
+
+$('send').onclick = async () => { await fetch('/api/demo/send-sample', { method: 'POST' }); load(); };
+$('crmtoggle').onclick = async () => {
+  await fetch('/api/demo/crm', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ down: !crmDown }) });
+  load();
+};
+$('replayall').onclick = async () => { await fetch('/api/replay-dead', { method: 'POST' }); load(); };
+
+renderFilters(); load(); setInterval(load, 1000);
+</script>
+</body>
+</html>
